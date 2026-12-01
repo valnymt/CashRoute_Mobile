@@ -1,3 +1,3 @@
 // export const API_BASE_URL = 'http://192.168.40.92/CashRoute/CashRouteBackEnd/public/api';
-export const API_BASE_URL = 'http://192.168.40.93/CashRoute/CashRouteBackEnd/public/api';
+export const API_BASE_URL = 'http://192.168.40.71/CashRoute/CashRouteBackEnd/public/api';
 // export const API_BASE_URL = 'http://192.168.40.81/CashRoute/CashRouteBackEnd/public/api';

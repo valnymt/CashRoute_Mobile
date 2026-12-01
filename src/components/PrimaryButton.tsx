@@ -63,8 +63,8 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
         ]}>
         {loading ? (
           <View style={styles.loadingRow}>
-            <ActivityIndicator size="small" color={Colors.Black} />
-            <Text style={[styles.text, { marginLeft: 8 }]}>{text}</Text>
+            <ActivityIndicator size="small" color={Colors.White} />
+            <Text style={[styles.text, styles.loadingText]}>{text}</Text>
           </View>
         ) : (
           <Text style={styles.text}>{text}</Text>
@@ -101,5 +101,9 @@ const styles = StyleSheet.create({
     ...Typography.titleMedium,
     color: '#1A0B2E',
     fontWeight: '700',
+  },
+  loadingText: {
+    color: Colors.White,
+    marginLeft: 8,
   },
 });

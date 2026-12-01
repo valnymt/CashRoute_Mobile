@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, BackHandler, } from 'react-native';
 import { Colors, Typography } from '../theme';
 import { NotificationDetailScreen } from '../screens/NotificationDetailScreen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -59,6 +59,40 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
   onLogout, pendingNotificationId, onNotificationHandled, foregroundNotificationId, onDismissForegroundNotification,
 }) => {
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const goHome = useCallback(() => {
+    navigationRef.resetRoot({
+      index: 0,
+      routes: [{ name: 'Home' }],
+    });
+
+    void refreshData();
+  }, [navigationRef, refreshData]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        const currentRoute = navigationRef.getCurrentRoute()?.name;
+
+        const inTransitScreens = [
+          'PickupVerified',
+          'TripMapDropOff',
+          'OtpDropOff',
+          'ProofOfDelivery',
+          'RequestCompleted',
+        ];
+
+        if (currentRoute && inTransitScreens.includes(currentRoute)) {
+          goHome();
+          return true;
+        }
+
+        return false;
+      },
+    );
+
+    return () => subscription.remove();
+  }, [navigationRef, goHome]);
   const { currentTrip, refreshData, selectAssignment } = useApp();
   const openPending = useCallback(() => {
     if (!isSignedIn || !pendingNotificationId || !navigationRef.isReady()) return;
@@ -192,9 +226,12 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
               {({ navigation }) => (
                 <TripMapScreen
                   isPickup={false}
-                  onBackClick={() => navigation.navigate('Home')}
+                  onBackClick={goHome}
                   onArrived={(cashRequestId, currentLocation) =>
-                    navigation.navigate('OtpDropOff', { cashRequestId, currentLocation })
+                    navigation.navigate('OtpDropOff', {
+                      cashRequestId,
+                      currentLocation,
+                    })
                   }
                 />
               )}
@@ -206,26 +243,39 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
                   type="dropOff"
                   cashRequestId={route.params.cashRequestId}
                   currentLocation={route.params.currentLocation}
-                  onBackClick={() => navigation.goBack()}
+                  onBackClick={goHome}
                   onVerified={() => navigation.navigate('ProofOfDelivery')}
                 />
               )}
             </Stack.Screen>
 
             <Stack.Screen name="ProofOfDelivery">
-              {({ navigation }) => (
+              {() => (
                 <ProofOfDeliveryScreen
-                  onBackClick={() => navigation.goBack()}
-                  onSubmitProof={() => navigation.navigate('RequestCompleted')}
+                  onBackClick={goHome}
+                  onSubmitProof={() => {
+                    navigationRef.reset({
+                      index: 1,
+                      routes: [
+                        { name: 'Home' },
+                        { name: 'RequestCompleted' },
+                      ],
+                    });
+                  }}
                 />
               )}
             </Stack.Screen>
 
-            <Stack.Screen name="RequestCompleted">
-              {({ navigation }) => (
+            <Stack.Screen name="RequestCompleted"
+              options={{
+                gestureEnabled: true,
+                gestureDirection: 'horizontal',
+              }}
+            >
+              {() => (
                 <RequestCompletedScreen
-                  onBackClick={() => navigation.navigate('TripHistory')}
-                  onBackToAssignments={() => navigation.navigate('Home')}
+                  onBackClick={goHome}
+                  onBackToAssignments={goHome}
                 />
               )}
             </Stack.Screen>

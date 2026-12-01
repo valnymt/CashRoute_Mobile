@@ -194,9 +194,14 @@ export const OtpVerificationScreen: React.FC<OtpVerificationScreenProps> = ({
   };
 
   const handleBack = () => {
+    Keyboard.dismiss();
+
+    if (type === 'dropOff') {
+      onBackClick();
+      return;
+    }
+
     if (step === 'enterCode') {
-      // Going back to the request stage clears this OTP locally.
-      // The next request expires the previous pending OTP on the backend.
       setFeedback(null);
       setStep('request');
       setOtpId(null);
@@ -204,6 +209,7 @@ export const OtpVerificationScreen: React.FC<OtpVerificationScreenProps> = ({
       setOtpCode('');
       return;
     }
+
     onBackClick();
   };
 
@@ -295,6 +301,8 @@ export const OtpVerificationScreen: React.FC<OtpVerificationScreenProps> = ({
                     autoComplete="one-time-code"
                     maxLength={6}
                     autoFocus
+                    contextMenuHidden
+                    underlineColorAndroid="transparent"
                   />
                 </View>
                 <View style={{ height: 16 }} />
@@ -490,9 +498,10 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    color: 'transparent',
+    color: 'rgba(0, 0, 0, 0)',
     backgroundColor: 'transparent',
     padding: 0,
+    opacity: 0,
   },
   timerRow: {
     flexDirection: 'row',
