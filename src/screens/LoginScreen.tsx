@@ -195,9 +195,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
 
           <View style={styles.flex1} />
 
-          <Text style={styles.footer}>
-            Internal app · activity is recorded with time and GPS.
-          </Text>
+
         </ScrollView>
       </KeyboardAvoidingView>
     </AuraBackground>

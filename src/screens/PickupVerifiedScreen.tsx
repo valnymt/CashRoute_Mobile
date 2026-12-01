@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { getUser } from '../services/authStorage';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { AuraBackground, GlassCard, PrimaryButton } from '../components';
@@ -16,6 +17,28 @@ export const PickupVerifiedScreen: React.FC<PickupVerifiedScreenProps> = ({
   onContinueToDropOff,
 }) => {
   const { currentTrip } = useApp();
+  const [verifiedBy, setVerifiedBy] = useState('Loading...');
+
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const user = await getUser();
+
+        const name =
+          user?.name ||
+          user?.full_name ||
+          user?.username ||
+          'Unknown User';
+
+        setVerifiedBy(String(name));
+      } catch (error) {
+        console.error('Failed to load logged-in user:', error);
+        setVerifiedBy('Unknown User');
+      }
+    };
+
+    loadUser();
+  }, []);
   const checkAnim = useScaleAnimation();
   const contentAnim = useAnimatedMount(300, 500);
 
@@ -62,7 +85,7 @@ export const PickupVerifiedScreen: React.FC<PickupVerifiedScreenProps> = ({
           <GlassCard>
             <VerifiedInfoRow label="Request" value={currentTrip.id} showBorder />
             <VerifiedInfoRow label="Collected" value={`${currentTrip.currency} ${currentTrip.amount}`} showBorder />
-            <VerifiedInfoRow label="Verified by OTP" value={`WaiYan · ${timeStr}`} showBorder />
+            <VerifiedInfoRow label="Verified by OTP" value={`${verifiedBy} · ${timeStr}`} showBorder />
             <VerifiedInfoRow label="Next stop" value={currentTrip.dropOffName} />
           </GlassCard>
         </Animated.View>
