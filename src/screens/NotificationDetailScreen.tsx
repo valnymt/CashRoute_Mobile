@@ -43,7 +43,7 @@ export function NotificationDetailScreen({ id, onBackClick, onOpenTrip }: {
     setAcceptError(null);
     try {
       const receipt = await acceptAssignment(assignment.reference);
-      onOpenTrip({ ...assignment, accepted_at: receipt.trip.accepted_at, can_accept: false });
+      onOpenTrip({ ...assignment, accepted_at: receipt.trip.accepted_at, status: 'In Transit', pickup_verified: false, can_accept: false });
     } catch (cause) {
       setAcceptError(cause instanceof Error ? cause.message : 'Unable to accept this assignment.');
       setAttempt(value => value + 1);

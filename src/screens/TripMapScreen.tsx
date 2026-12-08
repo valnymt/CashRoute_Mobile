@@ -6,7 +6,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Linking,
-  PermissionsAndroid,
   Platform,
   AppState,
   AppStateStatus,
@@ -20,6 +19,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { ApiError, apiRequest } from '../services/api';
 import { getToken } from '../services/authStorage';
 import { useApp } from '../store/data';
+import { androidTripTracking, requestTripLocationPermission } from '../services/tripTracking';
 
 // How long to wait after the app goes to background before actually stopping GPS.
 // This prevents transient state changes (permission dialogs, floating windows,
@@ -76,9 +76,9 @@ export const TripMapScreen: React.FC<TripMapScreenProps> = ({
   const showDialog = useAppDialog();
   const { currentTrip, refreshData } = useApp();
   const isFocused = useIsFocused();
-  const uploadTripReference = !isPickup && isFocused && currentTrip?.status === 'In Transit'
-    ? currentTrip.id
-    : null;
+  const sharesLocation = !!currentTrip?.acceptedAt && currentTrip.canShareLocation === true;
+  const uploadTripReference = Platform.OS !== 'android' && isFocused && sharesLocation
+    ? currentTrip?.id ?? null : null;
   const uploadTripRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -108,6 +108,23 @@ export const TripMapScreen: React.FC<TripMapScreenProps> = ({
   const [routeOrigin, setRouteOrigin] = useState<{ latitude: number; longitude: number } | null>(null);
   const [routePing, setRoutePing] = useState(0);
   const [gpsUploadFailed, setGpsUploadFailed] = useState(false);
+  const [lastAndroidUpload, setLastAndroidUpload] = useState(0);
+  useEffect(() => {
+    if (!isFocused || !tripReference || Platform.OS !== 'android') return;
+    let active = true;
+    const refreshRoute = async () => {
+      const uploadedAt = await androidTripTracking?.lastUpload(tripReference).catch(() => 0);
+      if (!active) return;
+      setLastAndroidUpload(uploadedAt ?? 0);
+      if (!isPickup) setRoutePing(value => value + 1);
+    };
+    void refreshRoute();
+    const timer = setInterval(() => void refreshRoute(), 10_000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [isFocused, isPickup, tripReference]);
   const lastRouteSample = useRef(0);
 
   useEffect(() => {
@@ -246,16 +263,9 @@ export const TripMapScreen: React.FC<TripMapScreenProps> = ({
           hasPermissionRef.current = true;
         }
       } else if (!hasPermissionRef.current) {
-        const granted = await PermissionsAndroid.requestMultiple([
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-          PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
-        ]);
+        const granted = await requestTripLocationPermission();
         if (!isMountedRef.current) return;
-        hasPermissionRef.current =
-          granted[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] ===
-          PermissionsAndroid.RESULTS.GRANTED ||
-          granted[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION] ===
-          PermissionsAndroid.RESULTS.GRANTED;
+        hasPermissionRef.current = granted;
         if (!hasPermissionRef.current) {
           showDialog(
             'Location Permission Required',
@@ -608,7 +618,10 @@ export const TripMapScreen: React.FC<TripMapScreenProps> = ({
         </TouchableOpacity>
         <View style={styles.locationBadge}>
           <View style={styles.greenDot} />
-          <Text style={styles.locationText}>{currentLocation ? (uploadTripReference ? (gpsUploadFailed ? 'GPS upload failed' : 'Location sharing on') : 'GPS on device') : 'Waiting for GPS'}</Text>
+          <Text style={styles.locationText}>{!currentLocation ? 'Waiting for GPS' : !sharesLocation ? 'GPS on device'
+            : Platform.OS === 'android'
+              ? (Date.now() - lastAndroidUpload < 30_000 ? 'Location sharing on' : 'Waiting for location upload')
+              : (gpsUploadFailed ? 'GPS upload failed' : 'Location sharing on')}</Text>
         </View>
       </View>
 

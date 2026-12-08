@@ -3,6 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
+    "preandroid": "node scripts/android-forward.cjs",
+    "prestart": "node scripts/android-forward.cjs",
     "android": "react-native run-android --port 8081",
     "ios": "react-native run-ios",
     "lint": "eslint .",

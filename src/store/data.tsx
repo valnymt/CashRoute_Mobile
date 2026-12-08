@@ -1,3 +1,4 @@
+import { trackAndroidTrip } from '../services/tripTracking';
 import React, {
   createContext,
   useContext,
@@ -81,6 +82,9 @@ function mapAssignmentToTrip(item: BackendAssignment): TripData {
     cashRequestId: item.cash_request_id,
     tripId: item.trip_id,
     acceptedAt: item.accepted_at,
+    pickupVerified: item.pickup_verified ?? normalizedStatus === 'in_transit',
+    dropoffVerified: item.dropoff_verified === true,
+    canShareLocation: item.can_share_location ?? true,
     canAccept: item.can_accept === true,
     leaderName: item.leader_name,
 
@@ -140,6 +144,12 @@ export const AppProvider: React.FC<{
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [currentTrip, setCurrentTrip] = useState<TripData | null>(null);
+  const trackedReference = isSignedIn && currentTrip?.acceptedAt && currentTrip.canShareLocation
+    && (currentTrip.status === 'Assigned' || currentTrip.status === 'In Transit') ? currentTrip.id : null;
+  useEffect(() => {
+    if (trackedReference) return trackAndroidTrip(trackedReference);
+  }, [trackedReference]);
+
   const [tripHistory, setTripHistory] = useState<HistoryTrip[]>([]);
   const [assignmentError, setAssignmentError] = useState<string | null>(null);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
@@ -274,7 +284,10 @@ export const AppProvider: React.FC<{
       }
     });
     const interval = setInterval(() => {
-      if (NativeAppState.currentState === 'active') void refreshNotifications();
+      if (NativeAppState.currentState === 'active') {
+        void refreshNotifications();
+        void refreshData();
+      }
     }, 45000);
     return () => {
       subscription.remove();

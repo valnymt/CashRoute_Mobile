@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StatusBar } from 'react-native';
+import { Alert, StatusBar } from 'react-native';
+import { onSessionExpired } from './src/services/api';
 import { AppProvider } from './src/store';
 import { AppNavigation } from './src/navigation/AppNavigation';
 import { listenForDeliveryNotifications, listenForFcmTokenRefresh } from './src/services/notifications';
@@ -34,6 +35,15 @@ function App() {
       },
     );
   }, []);
+
+  useEffect(() => onSessionExpired(() => {
+    if (!signedIn.current) return;
+    signedIn.current = false;
+    setIsSignedIn(false);
+    clearPending();
+    dismissForeground();
+    Alert.alert('Session expired', 'Sign in again to continue using CashRoute.');
+  }), [clearPending, dismissForeground]);
 
   return (
     <AppProvider key={String(isSignedIn)} isSignedIn={isSignedIn} pushRevision={pushRevision}>

@@ -1,7 +1,7 @@
 
 import { apiRequest } from './api';
 import { getToken } from './authStorage';
-import { API_BASE_URL } from '../config/api';
+import { API_BASE_URL } from './apiBaseUrl';
 import type { HistoryTrip } from '../types';
 
 interface BackendTrip {
