@@ -39,6 +39,7 @@ export async function apiRequest<T>(
     const authToken = endpoint === '/token' ? null : (token ?? await getToken());
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        credentials: 'omit',
         ...options,
         headers: {
             Accept: 'application/json',
@@ -85,6 +86,7 @@ export async function apiUpload<T>(
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: 'POST',
+        credentials: 'omit',
         headers: {
             Accept: 'application/json',
             ...(authToken

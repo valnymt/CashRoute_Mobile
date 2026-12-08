@@ -17,7 +17,7 @@ export const TripHistoryScreen: React.FC<TripHistoryScreenProps> = ({
   onTripPress,
   onTabChange,
 }) => {
-  const { tripHistory, currentTrip, isRefreshing, refreshData } = useApp();
+  const { tripHistory, tripHistoryError, currentTrip, isRefreshing, refreshData } = useApp();
   const [filter, setFilter] = useState<FilterTab>('all');
 
   useFocusEffect(React.useCallback(() => {
@@ -98,6 +98,7 @@ export const TripHistoryScreen: React.FC<TripHistoryScreenProps> = ({
                 progressBackgroundColor={Colors.DarkBgTop}
               />
             }>
+            {tripHistoryError && <Text accessibilityRole="alert" style={{ color: Colors.White, marginBottom: 12 }}>{tripHistoryError}</Text>}
             {filtered.map((trip, index) => (
               <Animated.View
                 key={trip.id}

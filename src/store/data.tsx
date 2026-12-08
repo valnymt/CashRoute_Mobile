@@ -1,3 +1,4 @@
+import { ApiError } from '../services/api';
 import { trackAndroidTrip } from '../services/tripTracking';
 import React, {
   createContext,
@@ -38,6 +39,7 @@ interface AppState {
   refreshNotifications: () => Promise<void>;
   unreadCount: number;
   tripHistory: HistoryTrip[];
+  tripHistoryError: string | null;
   teamMembers: TeamMember[];
   isRefreshing: boolean;
   assignmentError: string | null;
@@ -151,6 +153,7 @@ export const AppProvider: React.FC<{
   }, [trackedReference]);
 
   const [tripHistory, setTripHistory] = useState<HistoryTrip[]>([]);
+  const [tripHistoryError, setTripHistoryError] = useState<string | null>(null);
   const [assignmentError, setAssignmentError] = useState<string | null>(null);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
 
@@ -249,9 +252,7 @@ export const AppProvider: React.FC<{
         setCurrentTrip(null);
         setTeamMembers([]);
       }
-    } else {
-      console.error('Failed to load assignments:', assignmentResult.reason);
-
+    } else if (!(assignmentResult.reason instanceof ApiError && assignmentResult.reason.status === 401)) {
       setAssignmentError(
         assignmentResult.reason instanceof Error
           ? assignmentResult.reason.message
@@ -262,8 +263,9 @@ export const AppProvider: React.FC<{
     // Handle trip history
     if (historyResult.status === 'fulfilled') {
       setTripHistory(historyResult.value);
-    } else {
-      console.error('Failed to load trip history:', historyResult.reason);
+      setTripHistoryError(null);
+    } else if (!(historyResult.reason instanceof ApiError && historyResult.reason.status === 401)) {
+      setTripHistoryError('Could not refresh trip history. Pull down to try again.');
     }
 
     setIsRefreshing(false);
@@ -313,6 +315,7 @@ export const AppProvider: React.FC<{
         unreadCount,
         teamMembers,
         tripHistory,
+        tripHistoryError,
         isRefreshing,
         assignmentError,
         advanceStage,

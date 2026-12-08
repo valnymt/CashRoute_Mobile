@@ -59,9 +59,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
       // Save actual user information returned by Laravel
       await saveUser(response.user);
       // Register this device for Firebase push notifications.
-      await registerFcmToken();
-
       onLoginSuccess();
+      void registerFcmToken();
     } catch (error) {
       if (error instanceof ApiError && error.status === 423) {
         setIsLocked(true);

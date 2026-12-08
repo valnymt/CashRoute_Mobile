@@ -111,17 +111,7 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
             initialRouteName={isSignedIn ? 'Home' : 'Login'}
           >
             <Stack.Screen name="Login">
-              {({ navigation }) => (
-                <LoginScreen
-                  onLoginSuccess={() => {
-                    onLoginSuccess();
-                    navigation.reset({
-                      index: 0,
-                      routes: [{ name: 'Home' }],
-                    });
-                  }}
-                />
-              )}
+              {() => <LoginScreen onLoginSuccess={onLoginSuccess} />}
             </Stack.Screen>
 
             <Stack.Screen name="Home">
