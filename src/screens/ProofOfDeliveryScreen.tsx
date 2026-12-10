@@ -275,17 +275,25 @@ const styles = StyleSheet.create({
   section: { gap: 11 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   title: { ...Typography.titleMedium, color: Colors.White, fontWeight: '700', flexShrink: 1 },
-  camera: { minHeight: 78, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9,
-    borderWidth: 1, borderColor: Colors.CardBorder, borderStyle: 'dashed', borderRadius: 16, backgroundColor: Colors.CardSurface },
+  camera: {
+    minHeight: 78, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9,
+    borderWidth: 1, borderColor: Colors.CardBorder, borderStyle: 'dashed', borderRadius: 16, backgroundColor: Colors.CardSurface
+  },
   action: { ...Typography.bodyMedium, color: Colors.PrimaryGreen, fontWeight: '600' },
   preview: { width: '100%', height: 170, borderRadius: 16 },
-  imageClose: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22,
-    backgroundColor: Colors.Black, alignItems: 'center', justifyContent: 'center' },
-  input: { ...Typography.bodyMedium, minHeight: 48, color: Colors.White, borderRadius: 12,
-    borderWidth: 1, borderColor: Colors.CardBorder, paddingHorizontal: 13, backgroundColor: Colors.CardSurface },
+  imageClose: {
+    position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22,
+    backgroundColor: Colors.Black, alignItems: 'center', justifyContent: 'center'
+  },
+  input: {
+    ...Typography.bodyMedium, minHeight: 48, color: Colors.White, borderRadius: 12,
+    borderWidth: 1, borderColor: Colors.CardBorder, paddingHorizontal: 13, backgroundColor: Colors.CardSurface
+  },
   paper: { width: '100%', aspectRatio: 1, borderRadius: 16, overflow: 'hidden', backgroundColor: '#FAF8F4' },
-  clearSignature: { position: 'absolute', right: 7, top: 7, width: 44, height: 44, borderRadius: 22,
-    backgroundColor: '#ECE6F1', alignItems: 'center', justifyContent: 'center' },
+  clearSignature: {
+    position: 'absolute', right: 7, top: 7, width: 44, height: 44, borderRadius: 22,
+    backgroundColor: '#ECE6F1', alignItems: 'center', justifyContent: 'center'
+  },
   signGuide: { position: 'absolute', bottom: '26%', left: 26, right: 26, gap: 8 },
   guideLine: { height: 1, backgroundColor: '#C8BED0' },
   guideText: { ...Typography.bodySmall, color: '#5D4F68', textAlign: 'center' },
