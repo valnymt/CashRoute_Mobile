@@ -59,6 +59,9 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
   onLogout, pendingNotificationId, onNotificationHandled, foregroundNotificationId, onDismissForegroundNotification,
 }) => {
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const { currentTrip, refreshData, selectAssignment } = useApp();
+  const tripScreen = currentTrip?.dropoffVerified ? 'ProofOfDelivery'
+    : currentTrip?.pickupVerified ? 'TripMapDropOff' : 'TripMapPickup';
   const goHome = useCallback(() => {
     navigationRef.resetRoot({
       index: 0,
@@ -93,7 +96,6 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
 
     return () => subscription.remove();
   }, [navigationRef, goHome]);
-  const { currentTrip, refreshData, selectAssignment } = useApp();
   const openPending = useCallback(() => {
     if (!isSignedIn || !pendingNotificationId || !navigationRef.isReady()) return;
     navigationRef.navigate('NotificationDetail', { id: pendingNotificationId });
@@ -109,33 +111,19 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
             initialRouteName={isSignedIn ? 'Home' : 'Login'}
           >
             <Stack.Screen name="Login">
-              {({ navigation }) => (
-                <LoginScreen
-                  onLoginSuccess={() => {
-                    onLoginSuccess();
-                    navigation.reset({
-                      index: 0,
-                      routes: [{ name: 'Home' }],
-                    });
-                  }}
-                />
-              )}
+              {() => <LoginScreen onLoginSuccess={onLoginSuccess} />}
             </Stack.Screen>
 
             <Stack.Screen name="Home">
               {({ navigation }) => (
                 <HomeScreen
                   onRequestPress={() => navigation.navigate('RequestDetail')}
-                  onTripMapPress={status => {
+                  onTripMapPress={() => {
                     if (!currentTrip?.acceptedAt) {
                       if (currentTrip) navigation.navigate('RequestDetail');
                       return;
                     }
-                    if (status === 'In Transit') {
-                      navigation.navigate('TripMapDropOff');
-                    } else if (status === 'Assigned') {
-                      navigation.navigate('TripMapPickup');
-                    }
+                    navigation.navigate(tripScreen);
                   }}
                   onProfilePress={() => navigation.navigate('Profile')}
                   onNotificationsPress={() => navigation.navigate('Notifications')}
@@ -170,7 +158,8 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
                   onOpenTrip={assignment => {
                     if (!assignment.accepted_at) return;
                     selectAssignment(assignment);
-                    navigation.replace(assignment.status === 'In Transit' ? 'TripMapDropOff' : 'TripMapPickup');
+                    navigation.replace(assignment.dropoff_verified ? 'ProofOfDelivery'
+                      : (assignment.pickup_verified ?? assignment.status === 'In Transit') ? 'TripMapDropOff' : 'TripMapPickup');
                     void refreshData();
                   }}
                 />
@@ -181,7 +170,7 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
               {({ navigation }) => (
                 <RequestDetailScreen
                   onBackClick={() => navigation.goBack()}
-                  onStartTrip={() => navigation.navigate(currentTrip?.status === 'In Transit' ? 'TripMapDropOff' : 'TripMapPickup')}
+                  onStartTrip={() => navigation.navigate(tripScreen)}
                 />
               )}
             </Stack.Screen>
@@ -244,7 +233,10 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
                   cashRequestId={route.params.cashRequestId}
                   currentLocation={route.params.currentLocation}
                   onBackClick={goHome}
-                  onVerified={() => navigation.navigate('ProofOfDelivery')}
+                  onVerified={() => {
+                    void refreshData();
+                    navigation.navigate('ProofOfDelivery');
+                  }}
                 />
               )}
             </Stack.Screen>
@@ -254,6 +246,7 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
                 <ProofOfDeliveryScreen
                   onBackClick={goHome}
                   onSubmitProof={() => {
+                    void refreshData();
                     navigationRef.reset({
                       index: 1,
                       routes: [
@@ -287,7 +280,7 @@ export const AppNavigation: React.FC<AppNavigationProps> = ({
                   onTabChange={tab => {
                     if (tab === 'assignments') navigation.navigate('Home');
                     if (tab === 'liveTrip' && currentTrip?.acceptedAt) {
-                      navigation.navigate(currentTrip.status === 'In Transit' ? 'TripMapDropOff' : 'TripMapPickup');
+                      navigation.navigate(tripScreen);
                     }
                   }}
                 />

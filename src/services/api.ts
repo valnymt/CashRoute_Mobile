@@ -1,5 +1,24 @@
-import { API_BASE_URL } from '../config/api';
-import { getToken } from './authStorage';
+import { API_BASE_URL } from './apiBaseUrl';
+import { getToken, removeAuthData } from './authStorage';
+
+const expiredSessionListeners = new Set<() => void>();
+let rejectedToken: string | null = null;
+
+export function onSessionExpired(listener: () => void): () => void {
+    expiredSessionListeners.add(listener);
+    return () => { expiredSessionListeners.delete(listener); };
+}
+
+async function handleAuthenticationFailure(status: number, token: string | null) {
+    if (status !== 401 || !token || token === rejectedToken || await getToken() !== token) return;
+    if (token === rejectedToken) return;
+    rejectedToken = token;
+    try {
+        await removeAuthData();
+    } finally {
+        expiredSessionListeners.forEach(listener => listener());
+    }
+}
 
 export class ApiError extends Error {
     status: number;
@@ -17,9 +36,10 @@ export async function apiRequest<T>(
     token?: string,
 ): Promise<T> {
     // Use the explicitly supplied token, or retrieve the saved token.
-    const authToken = token ?? await getToken();
+    const authToken = endpoint === '/token' ? null : (token ?? await getToken());
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        credentials: 'omit',
         ...options,
         headers: {
             Accept: 'application/json',
@@ -30,6 +50,8 @@ export async function apiRequest<T>(
             ...options.headers,
         },
     });
+
+    await handleAuthenticationFailure(response.status, authToken);
 
     if (response.status === 204) {
         return undefined as T;
@@ -60,10 +82,11 @@ export async function apiUpload<T>(
     formData: FormData,
     token?: string,
 ): Promise<T> {
-    const authToken = token ?? await getToken();
+    const authToken = endpoint === '/token' ? null : (token ?? await getToken());
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: 'POST',
+        credentials: 'omit',
         headers: {
             Accept: 'application/json',
             ...(authToken
@@ -74,6 +97,8 @@ export async function apiUpload<T>(
         },
         body: formData,
     });
+
+    await handleAuthenticationFailure(response.status, authToken);
 
     if (response.status === 204) {
         return undefined as T;

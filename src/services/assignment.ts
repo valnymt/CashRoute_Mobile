@@ -39,6 +39,9 @@ export interface BackendAssignment {
     dropoff: AssignmentLocation;
     assigned_at: string | null;
     accepted_at: string | null;
+    pickup_verified?: boolean;
+    dropoff_verified?: boolean;
+    can_share_location?: boolean;
     can_accept?: boolean;
     leader_name?: string | null;
 }

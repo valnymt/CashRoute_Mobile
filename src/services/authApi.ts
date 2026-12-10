@@ -9,7 +9,7 @@ export async function login(
     username: string,
     password: string,
 ): Promise<AuthResponse> {
-    return apiRequest<AuthResponse>('/token', {
+    const session = await apiRequest<AuthResponse>('/token', {
         method: 'POST',
         body: JSON.stringify({
             username,
@@ -17,4 +17,7 @@ export async function login(
             device_name: 'CashRoute Android',
         }),
     });
+    if (!session.token) throw new Error('CashRoute did not return a session. Please try signing in again.');
+    await apiRequest('/me', {}, session.token);
+    return session;
 }

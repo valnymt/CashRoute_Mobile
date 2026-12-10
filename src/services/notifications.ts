@@ -75,7 +75,7 @@ export async function registerFcmToken(): Promise<void> {
 
         console.log('FCM device registered with Laravel successfully.');
     } catch (error) {
-        console.error('FCM device registration failed:', error);
+        console.warn('FCM device registration failed:', error);
     }
 }
 

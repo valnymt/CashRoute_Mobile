@@ -50,6 +50,9 @@ export interface TripData {
   cashRequestId: number;
   tripId: number;
   acceptedAt?: string | null;
+  pickupVerified?: boolean;
+  dropoffVerified?: boolean;
+  canShareLocation?: boolean;
   canAccept?: boolean;
   leaderName?: string | null;
 

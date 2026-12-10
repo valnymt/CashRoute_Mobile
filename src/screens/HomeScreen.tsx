@@ -265,7 +265,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onRequestPress, onTripMa
 
                         <View style={styles.assignedBadge}>
                           <Text style={styles.assignedBadgeText}>
-                            {currentTrip.status}
+                            {currentTrip.dropoffVerified ? 'Proof of delivery pending' : currentTrip.pickupVerified ? 'En route to drop-off' : 'En route to pickup'}
                           </Text>
                         </View>
                       </View>
